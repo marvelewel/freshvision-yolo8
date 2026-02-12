@@ -2,8 +2,10 @@
 
 **A production-grade, AI-powered quality control dashboard for real-time fruit and vegetable freshness classification.**
 
-![FreshVision Banner](app/static/uploads/freshvision_banner_v2.png) 
-*(Replace with actual screenshot of the new UI)*
+<img width="1728" height="1117" alt="Screenshot 2026-02-12 at 16 36 47" src="https://github.com/user-attachments/assets/6cc91e8d-f276-4cc8-bea9-f865c1dcd807" />
+<img width="1728" height="1117" alt="Screenshot 2026-02-12 at 16 40 29" src="https://github.com/user-attachments/assets/78322fe2-1a89-4492-a25e-ea1dcfd78389" />
+
+
 
 FreshVision utilizes the state-of-the-art **YOLOv8** architecture to provide instant, high-accuracy assessments of produce quality. Designed with a "Research Lab" aesthetic, the system offers deep insights into model confidence, probability distribution, and actionable recommendations.
 
@@ -168,11 +170,3 @@ freshvision-yolo8/
 *   **Precision/Recall**: > 98% for both Fresh and Rotten classes.
 
 ---
-
-## 📄 License
-
-This project is open-source and available under the **MIT License**. Created for educational and research purposes.
-
----
-
-*FreshVision Team - 2026*
