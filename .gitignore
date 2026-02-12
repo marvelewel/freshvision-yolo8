@@ -1,0 +1,36 @@
+
+# System
+.DS_Store
+Thumbs.db
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.env
+
+# Data & Models
+# Ignore raw data to keep repo light
+data/train
+data/val
+data/*.cache
+dataset/
+runs/
+training_runs/
+
+# Large Files
+*.tar.gz
+*.zip
+
+# App Specific
+app/static/uploads/*
+!app/static/uploads/.gitkeep
+
+# IDEs
+.vscode/
+.idea/
+
+# YOLO
+yolov8n.pt
+yolov8n-cls.pt

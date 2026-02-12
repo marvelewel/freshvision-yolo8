@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FreshVision AI | Research Dashboard</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+    <!-- 1. Navbar -->
+    <nav class="navbar">
+        <div class="container nav-content">
+            <div class="logo">
+                <span class="logo-icon">🍏</span>
+                <span class="logo-text">FreshVision <span class="version">v1.2.0</span></span>
+            </div>
+            <ul class="nav-links">
+                <li><a href="#lab">Live Lab</a></li>
+                <li><a href="#performance">Performance</a></li>
+                <li><a href="#logs">Detection Log</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- 2. Hero + Model Summary -->
+    <header class="hero-section">
+        <div class="container">
+            <div class="hero-header">
+                <span class="badge-validated">✅ Validated on held-out test dataset</span>
+                <h1>Freshness Detection Model</h1>
+                <p class="hero-desc">High-precision computer vision system for real-time quality assessment of produce.
+                </p>
+            </div>
+
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-val">99.2%</div>
+                    <div class="metric-label">Test Accuracy</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-val">0.99</div>
+                    <div class="metric-label">F1-Score</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-val">18k</div>
+                    <div class="metric-label">Images</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-val monospace">
+                        < 200ms</div>
+                            <div class="metric-label">Inference Time</div>
+                    </div>
+                </div>
+            </div>
+    </header>
+
+    <!-- 3. Model & Dataset Overview -->
+    <section class="section">
+        <div class="container">
+            <h2 class="section-title">Model specification</h2>
+            <div class="grid-2">
+                <div class="card">
+                    <h3>Architecture Configuration</h3>
+                    <table class="spec-table">
+                        <tr>
+                            <td>Base Model</td>
+                            <td class="monospace">YOLOv8n-cls</td>
+                        </tr>
+                        <tr>
+                            <td>Pre-trained</td>
+                            <td class="monospace">ImageNet</td>
+                        </tr>
+                        <tr>
+                            <td>Optimizer</td>
+                            <td class="monospace">AdamW</td>
+                        </tr>
+                        <tr>
+                            <td>Input Size</td>
+                            <td class="monospace">224x224 px</td>
+                        </tr>
+                    </table>
+                </div>
+                <div class="card">
+                    <h3>Dataset Distribution</h3>
+                    <div class="dataset-distribution">
+                        <!-- Class Balance -->
+                        <div class="class-balance mb-4">
+                            <div class="cb-item">
+                                <div class="flex-between mb-1">
+                                    <span class="cb-label">Fresh Produce</span>
+                                    <span class="cb-val">50%</span>
+                                </div>
+                                <div class="cb-bar-track">
+                                    <div class="cb-bar fresh" style="width: 50%"></div>
+                                </div>
+                            </div>
+                            <div class="cb-item mt-3">
+                                <div class="flex-between mb-1">
+                                    <span class="cb-label">Rotten Produce</span>
+                                    <span class="cb-val">50%</span>
+                                </div>
+                                <div class="cb-bar-track">
+                                    <div class="cb-bar rotten" style="width: 50%"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Data Split -->
+                        <div class="split-visual">
+                            <div class="text-label" style="font-size: 0.7rem; margin-bottom: 8px;">SPLIT STRATEGY
+                                (70/20/10)</div>
+                            <div class="split-bar">
+                                <div class="sb-seg train"></div>
+                                <div class="sb-seg val"></div>
+                                <div class="sb-seg test"></div>
+                            </div>
+                            <div class="split-legend">
+                                <span class="legend-item"><span class="dot train"></span> Train</span>
+                                <span class="legend-item"><span class="dot val"></span> Val</span>
+                                <span class="legend-item"><span class="dot test"></span> Test</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. Training Performance -->
+    <section id="performance" class="section bg-light">
+        <div class="container">
+            <h2 class="section-title">Training Performance</h2>
+
+            <div class="grid-2">
+                <div class="card">
+                    <div class="flex-between align-start mb-4">
+                        <div>
+                            <h3>Loss Convergence</h3>
+                            <p class="text-sm text-muted" style="margin-top:-0.5rem">Steep descent indicates rapid
+                                learning.</p>
+                        </div>
+                        <span class="badge-metric success">Converged</span>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="lossChart"></canvas>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="flex-between align-start mb-4">
+                        <div>
+                            <h3>Validation Accuracy</h3>
+                            <p class="text-sm text-muted" style="margin-top:-0.5rem">Stable performance on unseen data.
+                            </p>
+                        </div>
+                        <span class="badge-metric warning">Peak: 99.2%</span>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="accChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid-2 mt-4">
+                <div class="card">
+                    <h3>Confusion Matrix</h3>
+                    <div class="cm-wrapper">
+                        <div class="cm-y-label"><span>True Label</span></div>
+                        <div style="flex:1">
+                            <div class="cm-x-label">Predicted Label</div>
+                            <div id="heatmapGrid" class="heatmap-grid">
+                                <!-- JS Rendered -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>Derived Metrics</h3>
+                    <div id="derivedMetrics" class="derived-grid">
+                        <!-- JS Rendered -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. Live Detection Lab -->
+    <section id="lab" class="section">
+        <div class="container">
+            <h2 class="section-title">Live Detection Lab</h2>
+
+            <div class="lab-container">
+                <!-- Left: Preview Area -->
+                <div class="lab-preview" id="dropZone">
+                    <!-- Placeholder -->
+                    <div class="upload-placeholder" id="uploadPlaceholder">
+                        <div class="icon">📂</div>
+                        <p>Drag & drop reference image</p>
+                        <p class="sub-text">or paste from clipboard</p>
+                        <span class="btn-upload">Select File</span>
+                    </div>
+
+                    <!-- Image & Scanner -->
+                    <img id="imagePreview" class="hidden" alt="Preview">
+                    <div id="loadingOverlay" class="scanner-overlay hidden">
+                        <div class="scanner-line"></div>
+                        <div class="scanner-text">INFERENCE RUNNING...</div>
+                    </div>
+
+                    <input type="file" id="fileInput" hidden accept="image/*">
+
+                    <!-- Cam Button -->
+                    <div class="camera-controls">
+                        <button id="btnCamera" class="btn-cam">
+                            <span>📷</span> Use Camera
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right: Result Terminal -->
+                <div class="lab-result" id="resultPanel">
+                    <div class="result-header">
+                        <h3 style="margin:0; color:var(--text-main);">Inference Output</h3>
+                        <div class="terminal-status">
+                            <span id="statusText">SYSTEM READY</span>
+                            <span id="statusDot" class="status-dot active"></span>
+                        </div>
+                    </div>
+
+                    <!-- Empty State -->
+                    <div class="empty-state" id="emptyState">
+                        <div style="font-size: 2rem; margin-bottom: 1rem;">⚡</div>
+                        <p>Waiting for input stream...<span class="cursor"></span></p>
+                    </div>
+
+                    <!-- Active Result -->
+                    <div id="activeResult" class="hidden">
+                        <div class="res-main">
+                            <div class="res-label">CLASSIFICATION</div>
+                            <div id="resStatus" class="res-value">--</div>
+                        </div>
+
+                        <!-- Breakdown -->
+                        <div class="breakdown-wrapper">
+                            <div class="breakdown-row">
+                                <div class="breakdown-header">
+                                    <span>Freshness Probability</span>
+                                    <span id="probFresh" class="monospace">--%</span>
+                                </div>
+                                <div class="bar-bg">
+                                    <div id="barFresh" class="bar-fill" style="background: var(--primary);"></div>
+                                </div>
+                            </div>
+
+                            <div class="breakdown-row">
+                                <div class="breakdown-header">
+                                    <span>Rotten Probability</span>
+                                    <span id="probRotten" class="monospace">--%</span>
+                                </div>
+                                <div class="bar-bg">
+                                    <div id="barRotten" class="bar-fill" style="background: var(--danger);"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Meta -->
+                        <div class="meta-info">
+                            <div>
+                                <div class="text-label" style="font-size:0.65rem;">INFERENCE TIME</div>
+                                <div id="resTime">--ms</div>
+                            </div>
+                            <div>
+                                <div class="text-label" style="font-size:0.65rem;">CONFIDENCE</div>
+                                <div id="resConfidence">--%</div>
+                            </div>
+                            <div>
+                                <div class="text-label" style="font-size:0.65rem;">MODEL</div>
+                                <div>YOLO-V8</div>
+                            </div>
+                        </div>
+
+                        <!-- Recommendation -->
+                        <div id="recommendationBox"></div>
+
+                        <!-- Reset Action -->
+                        <div class="mt-4 pt-4 border-top">
+                            <button id="btnReset" class="btn btn-secondary w-full"
+                                style="width:100%; display:flex; justify-content:center; gap:8px;">
+                                <span>↻</span> Scan New Image
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hidden Camera Modal -->
+            <div id="cameraModal" class="modal hidden">
+                <div class="modal-content">
+                    <video id="cameraStream" autoplay playsinline></video>
+                    <div class="modal-actions">
+                        <button id="btnCapture" class="btn btn-primary">Capture Frame</button>
+                        <button id="btnCloseCamera" class="btn btn-secondary">Cancel</button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- 6. System Architecture -->
+    <section class="section bg-light">
+        <div class="container">
+            <h2 class="section-title">System Architecture</h2>
+            <div class="arch-diagram">
+                <div class="arch-card">
+                    <div class="arch-header">Input Layer</div>
+                    <div class="arch-body">
+                        <span class="monospace strong">224x224x3</span>
+                        <span class="text-xs text-muted">RGB Pipeline</span>
+                    </div>
+                </div>
+
+                <div class="arch-arrow">
+                    <div class="line"></div>
+                    <div class="point"></div>
+                </div>
+
+                <div class="arch-card primary">
+                    <div class="arch-header">Backbone</div>
+                    <div class="arch-body">
+                        <span class="monospace strong">CSPDarknet53</span>
+                        <span class="text-xs text-muted">3.2M Params • Pretrained</span>
+                    </div>
+                </div>
+
+                <div class="arch-arrow">
+                    <div class="line"></div>
+                    <div class="point"></div>
+                </div>
+
+                <div class="arch-card">
+                    <div class="arch-header">Head</div>
+                    <div class="arch-body">
+                        <span class="monospace strong">Softmax</span>
+                        <span class="text-xs text-muted">Binary Classification</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 7. Detection Log -->
+    <section id="logs" class="section">
+        <div class="container">
+            <div class="flex-between align-end mb-4 border-bottom pb-2">
+                <div>
+                    <h2 class="section-title" style="margin-bottom:0">Detection Log</h2>
+                    <p class="text-sm text-muted">Real-time inference history</p>
+                </div>
+                <div class="controls flex-center gap-2">
+                    <select id="logFilter" class="form-select text-sm">
+                        <option value="all">All Classes</option>
+                        <option value="fresh">Fresh Project</option>
+                        <option value="rotten">Rotten Project</option>
+                    </select>
+                    <button onclick="clearLogs()" class="btn btn-sm btn-outline-danger">Clear History</button>
+                </div>
+            </div>
+
+            <div class="table-card">
+                <table class="log-table">
+                    <thead>
+                        <tr>
+                            <th width="80">Image</th>
+                            <th>Prediction</th>
+                            <th>Confidence</th>
+                            <th>Inference Time</th>
+                            <th>Timestamp</th>
+                        </tr>
+                    </thead>
+                    <tbody id="logTableBody">
+                        <!-- JS Populated -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container text-center">
+            <p class="text-muted text-sm">&copy; 2026 FreshVision AI Research. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- JS -->
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+
+</html>
